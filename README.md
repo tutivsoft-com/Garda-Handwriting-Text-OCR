@@ -4,7 +4,7 @@ Extract text from supported vault images and PDF pages into the selected destina
 
 ## Use
 
-Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
+Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Open or select a supported image or PDF and choose a destination. Garda can copy the transcription to the clipboard, append it to the current note, replace an embed at the cursor, or create a new note. Batch extract folder processes supported attachments in the selected folder and its subfolders.
 
 ## Account and billing
 
@@ -16,16 +16,16 @@ New purchases use Paddle and USD. Existing historical purchases retain their ori
 
 ## Privacy and recovery
 
-Account requests send authentication and billing information to Constance. Passwords are not saved. Session credentials and recovery state are kept in local plugin settings. Billing requests do not contain note or image contents. Requested AI actions send the selected input directly to the existing AI service. Basic app usage events use the existing analytics service without note contents. The local diagnostic buffer is separate from automatic startup and plugin error reports sent to Datadog. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; details from a failed operation can include file paths or content.
+Account requests send authentication and billing information to Constance. Passwords are not saved. Session credentials and recovery state are kept in local plugin settings. Billing requests do not contain note or image contents. Requested AI actions send the selected input directly to the existing AI service. Basic app usage events use the existing analytics service without note contents. On Windows, the plugin sends startup and plugin error reports to Datadog separately from the local diagnostic buffer. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; details from a failed operation can include file paths or content.
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
 ## Release
 
-Version 5.7.73: OCR operations retain destination and batch controls, with current account feedback and diagnostics.
+Version 5.7.73 introduced the name Garda AI Handwriting Text OCR.
 
 Version **5.7.73** requires Obsidian **1.5.0** or later.
 
 ## Support
 
-Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Use the plugin's Open documentation command or [open an issue](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/issues). For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
