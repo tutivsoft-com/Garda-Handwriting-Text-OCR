@@ -20,6 +20,10 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
+## Release 5.7.75
+
+Improves desktop OCR and purchase flows, including OCR cancellation. [Release on GitHub](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/releases/tag/5.7.75).
+
 ## Release
 
 Version 5.7.73 renamed the plugin to Garda AI Handwriting Text OCR.
