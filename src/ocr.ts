@@ -37,14 +37,26 @@ try {
 } catch (diagnosticError2) { diagnostics?.failure?.("ocr.validateConnection", diagnosticError2); throw diagnosticError2; } finally { diagnosticEnd2(); }
 }
 function checkAbort(signal: AbortSignal): void {if(signal.aborted) throw new Error("Operation cancelled.");}
-async function abortable<T>(promise: Promise<T>,signal:AbortSignal):Promise<T>{
-const diagnosticEnd3 = diagnostics?.start?.("ocr.abortable") ?? (() => {});
-try {
-
- checkAbort(signal);
- return await (new Promise((resolve,reject)=>{const cancel=()=>{ const diagnosticAction4 = () => (reject(new Error("Operation cancelled."))); return diagnostics?.run ? diagnostics.run("ocr.cancel", diagnosticAction4) : diagnosticAction4(); };signal.addEventListener("abort",diagnostics.wrap("ocr.event_1", cancel),{once:true});promise.then(resolve,reject).finally(()=>signal.removeEventListener("abort",cancel));}));
-
-} catch (diagnosticError3) { diagnostics?.failure?.("ocr.abortable", diagnosticError3); throw diagnosticError3; } finally { diagnosticEnd3(); }
+async function abortable<T>(work: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  const end = diagnostics.start("ocr.abortable");
+  let cancel: (() => void) | undefined;
+  try {
+    checkAbort(signal);
+    return await new Promise<T>((resolve, reject) => {
+      cancel = diagnostics.wrap("ocr.event_1", () => reject(new Error("Operation cancelled.")));
+      signal.addEventListener("abort", cancel, { once: true });
+      Promise.resolve().then(() => {
+        checkAbort(signal);
+        return work();
+      }).then(resolve, reject);
+    });
+  } catch (error) {
+    diagnostics.failure("ocr.abortable", error);
+    throw error;
+  } finally {
+    if (cancel) signal.removeEventListener("abort", cancel);
+    end();
+  }
 }
 async function imageData(bytes:ArrayBuffer):Promise<string>{
 const diagnosticEnd5 = diagnostics?.start?.("ocr.imageData") ?? (() => {});
@@ -63,26 +75,58 @@ export async function transcribeDirect(plugin:GardaPlugin,name:string,bytes:Arra
 const diagnosticEnd6 = diagnostics?.start?.("ocr.transcribeDirect") ?? (() => {});
 try {
 
- await abortable(verifyAccount(plugin),signal);const key=await abortable(fetchRemoteApiKey(),signal);
+ await abortable(() => verifyAccount(plugin), signal);
+ const key = await abortable(fetchRemoteApiKey, signal);
  let pdf:pdfjs.PDFDocumentProxy|undefined; let loading:pdfjs.PDFDocumentLoadingTask|undefined;const job:GardaJobResult={jobId:`local-${Date.now()}`,status:"processing",pages:[]};
  try{
- if(name.toLowerCase().endsWith(".pdf")){loading=pdfjs.getDocument({data:new Uint8Array(bytes.slice(0)),useSystemFonts:true}); pdf=await abortable(loading.promise,signal);}
+ if (name.toLowerCase().endsWith(".pdf")) {
+   pdf = await abortable(() => {
+     loading = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), useSystemFonts: true });
+     return loading.promise;
+   }, signal);
+ }
  const total=pdf?.numPages??1;if(!total)throw new Error("PDF contains no pages.");
  for(let index=1;index<=total;index++){
  checkAbort(signal);job.currentPage=index;onProgress({...job,pages:[...job.pages]});
  try{let data:string;
- if(pdf){const page=await pdf.getPage(index);const size=page.getViewport({scale:1});const viewport=page.getViewport({scale:Math.min(2,2400/Math.max(size.width,size.height))});
- const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const render=page.render({canvas,viewport});const cancel=()=>{ const diagnosticAction7 = () => (render.cancel()); return diagnostics?.run ? diagnostics.run("ocr.cancel", diagnosticAction7) : diagnosticAction7(); };signal.addEventListener("abort",diagnostics.wrap("ocr.event_4", cancel),{once:true});try{await render.promise;}finally{signal.removeEventListener("abort",cancel);page.cleanup();}data=canvas.toDataURL("image/jpeg",0.82);canvas.width=canvas.height=0;
- }else data=await abortable(imageData(bytes),signal);
+ if (pdf) {
+   const documentProxy = pdf;
+   const page = await abortable(() => documentProxy.getPage(index), signal);
+   const canvas = document.createElement("canvas");
+   try {
+     checkAbort(signal);
+     const size = page.getViewport({ scale: 1 });
+     const viewport = page.getViewport({ scale: Math.min(2, 2400 / Math.max(size.width, size.height)) });
+     canvas.width = Math.ceil(viewport.width);
+     canvas.height = Math.ceil(viewport.height);
+     // The display intent waits for animation frames, which pause when Obsidian is hidden.
+     const render = page.render({ canvas, viewport, intent: "print" });
+     const cancel = diagnostics.wrap("ocr.event_4", () => render.cancel());
+     signal.addEventListener("abort", cancel, { once: true });
+     try {
+       await render.promise;
+       checkAbort(signal);
+       data = canvas.toDataURL("image/jpeg", 0.82);
+     } finally {
+       signal.removeEventListener("abort", cancel);
+     }
+   } finally {
+     page.cleanup();
+     canvas.width = canvas.height = 0;
+   }
+ } else data = await abortable(() => imageData(bytes), signal);
  checkAbort(signal);
- const response=await abortable((diagnostics?.request?.("network.ocr.transcribeDirect", requestUrl, {url:"https://openrouter.ai/api/v1/chat/completions",method:"POST",throw:false,headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,temperature:0,messages:[{role:"user",content:[{type:"text",text:PROMPT},{type:"image_url",image_url:{url:data}}]}]})}) ?? requestUrl({url:"https://openrouter.ai/api/v1/chat/completions",method:"POST",throw:false,headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,temperature:0,messages:[{role:"user",content:[{type:"text",text:PROMPT},{type:"image_url",image_url:{url:data}}]}]})})),signal);
+ const response=await abortable(() => (diagnostics?.request?.("network.ocr.transcribeDirect", requestUrl, {url:"https://openrouter.ai/api/v1/chat/completions",method:"POST",throw:false,headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,temperature:0,messages:[{role:"user",content:[{type:"text",text:PROMPT},{type:"image_url",image_url:{url:data}}]}]})}) ?? requestUrl({url:"https://openrouter.ai/api/v1/chat/completions",method:"POST",throw:false,headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,temperature:0,messages:[{role:"user",content:[{type:"text",text:PROMPT},{type:"image_url",image_url:{url:data}}]}]})})),signal);
  if(response.status<200||response.status>=300)throw new Error(`Text extraction failed. Check your connection and try again.`);
  const content=response.json?.choices?.[0]?.message?.content;const text=(typeof content==="string"?content:Array.isArray(content)?content.map((p:any)=>p.text||"").join(""):"").trim();if(!text)throw new Error("No text was extracted. Check the document and try again.");
  const quality=text.toLowerCase().includes("[illegible]")||text.length<3?"low":text.length<20?"medium":"high";job.pages.push({page:index,totalPages:total,text,quality,needsReview:quality!=="high"});
  }catch(error){
 diagnostics.failure("ocr.caught_5", error);checkAbort(signal);job.pages.push({page:index,totalPages:total,text:"",quality:"low",needsReview:true,failed:true,error:error instanceof Error?error.message:"OCR failed."});}
  onProgress({...job,pages:[...job.pages]});
- }job.status=job.pages.some(page=>!page.failed)?"completed":"failed";return await (job);
+ }
+ checkAbort(signal);
+ job.status = job.pages.some(page => !page.failed) ? "completed" : "failed";
+ return job;
  }finally{await loading?.destroy();}
 
 } catch (diagnosticError6) { diagnostics?.failure?.("ocr.transcribeDirect", diagnosticError6); throw diagnosticError6; } finally { diagnosticEnd6(); }

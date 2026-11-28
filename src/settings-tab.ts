@@ -1,7 +1,7 @@
 import { diagnostics } from "./diagnostics";
 import { Notice, PluginSettingTab, Setting } from "obsidian";
 import type GardaPlugin from "./main";
-import { addLivePacks } from "./billing-packs";
+import { addLivePacks } from "./billing-catalog";
 import { syncBalance } from "./billing";
 import { getConfigurationError, validateConnection } from "./ocr";
 import { addBillingAccountSettings } from "./constance-account";

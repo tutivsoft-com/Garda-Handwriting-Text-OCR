@@ -4,7 +4,7 @@ Extract text from supported vault images and PDF pages into the selected destina
 
 ## Use
 
-Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Open or select a supported image or PDF and choose a destination. Garda can copy the transcription to the clipboard, append it to the current note, replace an embed at the cursor, or create a new note. Batch extract folder processes supported attachments in the selected folder and its subfolders.
+Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Select a supported image or PDF, then choose a clipboard or note destination. The folder batch command handles supported attachments in the folder and its subfolders.
 
 ## Account and billing
 
@@ -22,10 +22,10 @@ Uncertain older billing records are retained and are never replayed as new v2 ch
 
 ## Release
 
-Version 5.7.73 introduced the name Garda AI Handwriting Text OCR.
+Version 5.7.73 renamed the plugin to Garda AI Handwriting Text OCR.
 
 Version **5.7.73** requires Obsidian **1.5.0** or later.
 
 ## Support
 
-Use the plugin's Open documentation command or [open an issue](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/issues). For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.

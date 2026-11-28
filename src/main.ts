@@ -99,11 +99,19 @@ try {
       if (cursor.ch < start || cursor.ch > end) continue;
       const linkpath = (match[1] ?? match[2] ?? "").trim().replace(/^<|>$/g, "").split("|")[0].split("#")[0].split("?")[0].trim();
       if (!linkpath) return null;
-      let decodedLinkpath: string;
-      try { decodedLinkpath = decodeURIComponent(linkpath); } catch (caughtError5) {
-diagnostics.failure("main.caught_6", caughtError5); return null; }
-      const file = this.app.metadataCache.getFirstLinkpathDest(decodedLinkpath, source.path);
-      if (!(file instanceof TFile) || !this.isSupported(file)) return null;
+      const paths = [linkpath];
+      try {
+        const decoded = decodeURIComponent(linkpath);
+        if (decoded !== linkpath) {
+          if (match[1]) paths.unshift(decoded);
+          else paths.push(decoded);
+        }
+      } catch {
+        // Wiki links and some Markdown links can contain a literal percent sign.
+      }
+      const file = paths.map(path => this.app.metadataCache.getFirstLinkpathDest(path, source.path))
+        .find((target): target is TFile => target instanceof TFile && this.isSupported(target));
+      if (!file) return null;
       return { file, editor, from: { line: cursor.line, ch: start }, to: { line: cursor.line, ch: end }, text: match[0] };
     }
     return null;
@@ -173,6 +181,7 @@ try {
     try {
       if (action === "replace" && (!replacement || replacement.file.path !== file.path)) throw new Error("Place the cursor inside the embed you want to replace.");
       const sourceHash=stableHash(await this.app.vault.readBinary(file));
+      if (this.batchCancelRequested) throw new Error("Operation cancelled.");
       const result = await this.transcribe(file, (state) => this.updateProgress(`Garda: ${file.name} — ${state.currentPage ? `processing page ${state.currentPage}` : state.status}...`));
       const text = combinePages(result.pages);
       if(stableHash(await this.app.vault.readBinary(file))!==sourceHash)throw new Error("Source attachment changed. The original transcript is preserved; no output was applied.");
@@ -206,6 +215,7 @@ const diagnosticEnd9 = diagnostics?.start?.("main.transcribe") ?? (() => {});
 try {
 
     const bytes = await this.app.vault.readBinary(file);
+    if (this.batchCancelRequested) throw new Error("Operation cancelled.");
     const hash = stableHash(bytes);
     const key = `${file.path}:${hash}`;
     const cached = this.settings.cache[key];
