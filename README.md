@@ -2,9 +2,9 @@
 
 Extract text from supported vault images and PDF pages into the selected destination.
 
-## Preparing version 5.7.79
+## Release 5.7.79
 
-Improves OCR cancellation, signed-out balance handling and error reporting. Local build and tests passed. Community publication is pending.
+Improves OCR cancellation, signed-out balance handling and error reporting. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/releases/tag/5.7.79) and confirmed in Obsidian Community on 4 December 2026.
 
 ## Use
 
