@@ -3,6 +3,13 @@ type Sink = { breadcrumb?(event: string): void; info(event: string, detail?: unk
 let sink: Sink | undefined;
 let enabled: () => boolean = () => false;
 let span = 0;
+// Keep the first report while the same error passes through nested stages.
+let reportedErrors = new WeakSet<object>();
+let runtimeReportedErrors = new WeakSet<object>();
+let cancellations = new WeakSet<object>();
+function isCancellation(error: unknown): error is Error {
+  return isError(error) && (error.name === "AbortError" || error.message === "Operation cancelled.");
+}
 const repetitions = new Map<string, { at: number; count: number }>();
 const noop = (): void => {};
 // Setting.then is a fluent builder. Only actual Promise objects are asynchronous work.
@@ -14,14 +21,18 @@ function isError(value: unknown): value is Error {
 }
 function report(stage: string, error: unknown): void {
   try {
+    const identity = error !== null && (typeof error === "object" || typeof error === "function") ? error as object : undefined;
+    const reports = stage === "runtime.unhandled_rejection" || stage === "runtime.error" ? runtimeReportedErrors : reportedErrors;
+    if (identity && reports.has(identity)) return;
     const failure = isError(error) ? error : new Error(String(error));
     if (!isError(error)) Object.defineProperty(failure, "cause", { value: error, configurable: true });
     if (sink) sink.error(stage + '.failed', failure);
     else console.error('[Plugin diagnostics] ' + stage + '.failed', failure);
+    if (identity) reports.add(identity);
   } catch { /* A broken logger must not change operation recovery or cleanup. */ }
 }
 export const diagnostics = {
-  attach(target: Sink, isEnabled: () => boolean): void { sink = target; enabled = isEnabled; repetitions.clear(); },
+  attach(target: Sink, isEnabled: () => boolean): void { sink = target; enabled = isEnabled; repetitions.clear(); reportedErrors = new WeakSet<object>(); runtimeReportedErrors = new WeakSet<object>(); cancellations = new WeakSet<object>(); },
   detach(target: Sink): void { if (sink === target) { sink = undefined; enabled = () => false; } },
   start(stage: string): () => void {
     try {
@@ -50,7 +61,7 @@ export const diagnostics = {
   guard<T>(stage: string, action: () => T, fallback?: T): T {
     const recover = (error: unknown): T => {
       this.failure(stage, error);
-      if (!(isError(error) && error.name === 'AbortError')) {
+      if (!isCancellation(error)) {
         try { sink?.notifyFailure?.(stage); } catch {}
       }
       return fallback as T;
@@ -80,7 +91,9 @@ export const diagnostics = {
     });
   },
   failure(stage: string, error?: unknown): void {
-    if (isError(error) && error.name === 'AbortError') {
+    if (isCancellation(error)) {
+      if (cancellations.has(error)) return;
+      cancellations.add(error);
       try { sink?.info(stage + '.cancelled'); } catch {}
     } else report(stage, error ?? new Error('Operation failed'));
   },

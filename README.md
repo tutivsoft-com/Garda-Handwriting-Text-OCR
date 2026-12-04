@@ -2,6 +2,10 @@
 
 Extract text from supported vault images and PDF pages into the selected destination.
 
+## Preparing version 5.7.79
+
+Improves OCR cancellation, signed-out balance handling and error reporting. Local build and tests passed. Community publication is pending.
+
 ## Use
 
 Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Select a supported image or PDF, then choose a clipboard or note destination. The folder batch command handles supported attachments in the folder and its subfolders.
@@ -20,7 +24,7 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
-## Release 5.7.75
+## Earlier release 5.7.75
 
 Improves desktop OCR and purchase flows, including OCR cancellation. [Release on GitHub](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/releases/tag/5.7.75).
 

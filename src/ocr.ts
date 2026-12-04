@@ -121,7 +121,7 @@ try {
  const content=response.json?.choices?.[0]?.message?.content;const text=(typeof content==="string"?content:Array.isArray(content)?content.map((p:any)=>p.text||"").join(""):"").trim();if(!text)throw new Error("No text was extracted. Check the document and try again.");
  const quality=text.toLowerCase().includes("[illegible]")||text.length<3?"low":text.length<20?"medium":"high";job.pages.push({page:index,totalPages:total,text,quality,needsReview:quality!=="high"});
  }catch(error){
-diagnostics.failure("ocr.caught_5", error);checkAbort(signal);job.pages.push({page:index,totalPages:total,text:"",quality:"low",needsReview:true,failed:true,error:error instanceof Error?error.message:"OCR failed."});}
+checkAbort(signal);diagnostics.failure("ocr.caught_5", error);job.pages.push({page:index,totalPages:total,text:"",quality:"low",needsReview:true,failed:true,error:error instanceof Error?error.message:"OCR failed."});}
  onProgress({...job,pages:[...job.pages]});
  }
  checkAbort(signal);

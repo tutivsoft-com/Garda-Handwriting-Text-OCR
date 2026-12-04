@@ -77,6 +77,7 @@ return diagnostics.guard("settings-tab.control_3", async () => {
 const diagnosticEnd22 = diagnostics?.start?.("control.refresh_balance.onClick") ?? (() => {});
 try {
 
+      if (!this.plugin.settings.billingAccountLinked || !this.plugin.settings.billingAccessToken) { new Notice("Connect your account before refreshing your balance."); return; }
       button.setDisabled(true); button.setButtonText("Refreshing…");
       try { await syncBalance(this.plugin, true); updateBalance(); }
       catch (error) {
@@ -118,7 +119,7 @@ containerEl.createEl("p", { text: "Images and PDF pages are sent to OpenRouter f
 diagnosticStage14();
 
     const diagnosticStage15 = diagnostics?.start?.("settings.render.stage_9") ?? (() => {});
-void diagnostics.guard("settings-tab.background_7", () => (syncBalance(this.plugin).then(updateBalance).catch((rejectedError1) => {
+if (this.plugin.settings.billingAccountLinked && this.plugin.settings.billingAccessToken) void diagnostics.guard("settings-tab.background_7", () => (syncBalance(this.plugin).then(updateBalance).catch((rejectedError1) => {
 diagnostics.failure("settings-tab.rejected_2", rejectedError1);})));
 diagnosticStage15();
 
