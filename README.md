@@ -28,12 +28,14 @@ Uncertain older billing records are retained and are never replayed as new v2 ch
 
 Improves desktop OCR and purchase flows, including OCR cancellation. [Release on GitHub](https://github.com/tutivsoft-com/Garda-Handwriting-Text-OCR/releases/tag/5.7.75).
 
-## Release
+## Compatibility
 
 Version 5.7.73 renamed the plugin to Garda AI Handwriting Text OCR.
 
-Version **5.7.73** requires Obsidian **1.5.0** or later.
+Version **5.7.79** requires Obsidian **1.5.0** or later.
+
+See the [offline interface checks](docs/acceptance/2026-12-17/README.md) for examples of the settings and batch results.
 
 ## Support
 
-Use the plugin's Help or Open documentation command and the support links in its manifest. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
+Choose **Open Help** in Garda settings or run **Open documentation** from the command palette. Expand **Common problems** for account recovery. For a billing problem, retain the original purchase or operation identity and use the account portal. Do not share passwords or session tokens.
